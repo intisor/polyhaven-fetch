@@ -1,0 +1,79 @@
+# polyhaven-fetch
+
+> Download CC0 glTF models and PBR textures from Poly Haven into a project folder.
+> No API key, no Chromium, no npm dependencies.
+
+Canonical machine-readable spec. Package: `polyhaven-fetch` (npm, CLI). Entry:
+`bin/polyhaven-fetch.mjs`; library code in `src/index.mjs`.
+
+## CLI
+
+```bash
+polyhaven-fetch <id...>                       # auto-detects model vs texture
+polyhaven-fetch --search "aircon"             # list matching ids
+polyhaven-fetch --from assets.json --out static/assets --res 2k
+polyhaven-fetch concrete_floor_02 --type texture --dry-run
+```
+
+| Flag | Default | |
+| :--- | :--- | :--- |
+| `--out <dir>` | `public/assets` | output root |
+| `--res <1k\|2k\|4k>` | `1k` | model and map resolution |
+| `--type <model\|texture\|auto>` | `auto` | `auto` reads the manifest |
+| `--from <file>` | — | `{"models":[], "textures":[]}` or `["id", …]` |
+| `--search <q>` | — | print matching ids and exit |
+| `--dry-run` | off | resolve and print, download nothing |
+| `--force` | off | overwrite existing files |
+| `--json` | off | machine-readable output |
+
+Exit codes: `0` ok, `1` at least one file failed, `2` bad arguments.
+
+## Library API
+
+```js
+import { plan, fetchAll, filesFor, search, readManifest,
+         safeJoin, classify, pickModel, pickTextureMaps, renderLicense,
+         fileNameFromUrl, normaliseManifest, DEFAULT_OUT, RESOLUTIONS } from 'polyhaven-fetch/src/index.mjs';
+
+const planned = await plan([{ id: 'portable_generator', type: 'model' }], { out: DEFAULT_OUT, resolution: '1k' });
+const { records, errors } = await fetchAll(planned, { out: DEFAULT_OUT, force: false, onProgress: r => {} });
+```
+
+`plan` resolves manifests without downloading; `fetchAll` performs the downloads and writes
+`ASSETS_LICENSE.md`. `errors` is a list, never a throw.
+
+## Behaviour
+
+- API base is `https://api.polyhaven.com`, fixed. Assets are CC0 1.0 — no attribution is
+  required, and `ASSETS_LICENSE.md` is provenance, not a licence obligation.
+- Existing files are skipped unless `--force`.
+- One failed file does not abort the run; other assets still land and the exit code becomes 1.
+- Output layout: `models/<id>/<manifest>` with the manifest's `include` files beside it, and
+  `textures/<id>/diff_1k.jpg`, `rough_1k.jpg`, `nor_1k.jpg`.
+
+## Security invariant
+
+**`safeJoin` is mandatory.** The manifest JSON decides the filenames inside `include`, so
+every path from the network must be resolved against `--out` and rejected if it escapes.
+Never replace it with `path.join(root, relPath)`, which silently allows `../../.ssh/id_rsa`.
+
+## Gotchas an LLM usually gets wrong
+
+- Poly Haven's file manifest uses `include`, not a flat file list; the `.gltf` references
+  sibling `.bin` and texture files by relative path.
+- Resolution keys are `1k`, `2k`, `4k` (lowercase) under `files.gltf[res].gltf`.
+- Texture maps are `Diffuse`, `Rough`, `Normal`; a missing `Normal` at some resolutions is
+  expected, not an error.
+- Do not add an npm dependency for HTTP. Node's built-in `fetch` plus `AbortSignal.timeout`
+  is the whole client.
+
+## Test
+
+```bash
+npm test      # node --test, 16 assertions, no network
+polyhaven-fetch portable_generator --dry-run   # exercises the API path
+```
+
+## License
+
+MIT © 2026 Abdulawwal Intisor. Assets are CC0 1.0 from Poly Haven; this tool is unaffiliated.

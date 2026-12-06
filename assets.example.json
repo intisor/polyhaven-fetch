@@ -1,0 +1,13 @@
+{
+  "models": [
+    "portable_generator",
+    "exterior_aircon_unit",
+    "power_box_01",
+    "old_military_compressor",
+    "korean_fire_extinguisher_01"
+  ],
+  "textures": [
+    "concrete_floor_02",
+    "corrugated_iron_02"
+  ]
+}

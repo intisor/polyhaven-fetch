@@ -1,0 +1,27 @@
+{
+  "name": "polyhaven-fetch",
+  "version": "0.1.0",
+  "description": "Pull CC0 glTF models and PBR textures from Poly Haven into your project. Zero dependencies.",
+  "type": "module",
+  "bin": {
+    "polyhaven-fetch": "./bin/polyhaven-fetch.mjs"
+  },
+  "files": [
+    "bin"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "polyhaven",
+    "gltf",
+    "three.js",
+    "assets",
+    "cc0",
+    "pbr"
+  ],
+  "license": "MIT"
+}
