@@ -111,3 +111,7 @@ licence writer. The network path is exercised by `--dry-run`.
 
 MIT © 2026 Abdulawwal Intisor. Assets fetched are CC0 1.0; this tool is not affiliated with
 Poly Haven.
+
+---
+
+<sub>Built by **[INTItech.dev](https://intitech.dev)** — Intisor Abdulawwal</sub>

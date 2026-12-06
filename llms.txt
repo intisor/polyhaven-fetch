@@ -77,3 +77,7 @@ polyhaven-fetch portable_generator --dry-run   # exercises the API path
 ## License
 
 MIT © 2026 Abdulawwal Intisor. Assets are CC0 1.0 from Poly Haven; this tool is unaffiliated.
+
+## Who built this
+
+Intisor Abdulawwal, [INTItech.dev](https://intitech.dev) — https://github.com/intisor
