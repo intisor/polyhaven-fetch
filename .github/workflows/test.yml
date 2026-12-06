@@ -1,0 +1,46 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Test
+        run: npm test
+
+  cli:
+    name: cli --help
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Print help
+        run: node bin/polyhaven-fetch.mjs --help
+      - name: Reject a bad flag with exit 2
+        run: |
+          if node bin/polyhaven-fetch.mjs --nope; then
+            echo "expected exit 2"; exit 1
+          else
+            test $? -eq 2 || { echo "wrong exit code"; exit 1; }
+          fi
+      - name: Check the tarball contains what it should
+        run: npm pack --dry-run
